@@ -139,16 +139,10 @@ h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px
 .arrow { color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; text-align: center; }
 .arrow svg { width: 44px; height: 14px; }
 
-/* Gallery */
-.gallery { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-top: 44px; align-items: start; }
-.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg-soft); }
-.frame figcaption { font-size: 13px; color: var(--ink-3); padding: 12px 16px; border-top: 1px solid var(--line); background: var(--bg); }
-.phone { display: grid; grid-template-columns: 1fr; gap: 18px; }
-.frame img.phone-shot { width: min(300px, 72%); margin: 24px auto; border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
 
 /* Guide */
 .guide { display: grid; grid-template-columns: 220px 1fr; gap: 56px; margin-top: 44px; }
-.guide > *, .flow > *, .gallery > *, .checks > * { min-width: 0; }
+.guide > *, .flow > *, .checks > * { min-width: 0; }
 .toc { position: sticky; top: 84px; align-self: start; font-size: 14px; }
 .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
 .toc a { display: block; padding: 6px 0 6px 16px; margin-left: -1px; border-left: 1px solid transparent; text-decoration: none; color: var(--ink-3); }
@@ -215,8 +209,7 @@ footer a { color: var(--ink-2); }
   .grid { grid-template-columns: 1fr 1fr; }
   .flow { grid-template-columns: 1fr; }
   .arrow { transform: rotate(90deg); padding: 6px 0; }
-  .gallery { grid-template-columns: 1fr; }
-  .guide { grid-template-columns: 1fr; gap: 0; }
+    .guide { grid-template-columns: 1fr; gap: 0; }
   .toc { display: none; }
   .checks { grid-template-columns: 1fr; }
 }
@@ -311,10 +304,6 @@ footer a { color: var(--ink-2); }
     <div class="node"><span class="tag">3 · Your audience</span><h3>Your platforms</h3><p>YouTube, Facebook, Twitch or any RTMP destination, one stream key per stream.</p></div>
   </div>
 
-  <div class="gallery">
-    <figure class="frame" style="margin:0"><img src="assets/stream-editor.webp" width="2880" height="1800" alt="New Stream sheet with platform picker set to Twitch, stream key and server fields, and a video picker" loading="lazy"><figcaption>Pick a platform, paste its stream key, choose the videos.</figcaption></figure>
-    <figure class="frame" style="margin:0"><img class="phone-shot" src="assets/phone.webp" width="786" height="1706" alt="Signal Room dashboard on a phone in dark mode" loading="lazy"><figcaption>Check on your streams from your phone.</figcaption></figure>
-  </div>
 </section>
 
 <section class="block wrap" id="guide">
