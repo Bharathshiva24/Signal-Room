@@ -113,9 +113,10 @@ h1 em { font-style: italic; }
 /* Platforms strip */
 .platforms { padding-top: 44px; padding-bottom: 10px; text-align: center; }
 .platforms p { margin: 0 0 14px; font-size: 13px; color: var(--ink-3); letter-spacing: .02em; }
-.plist { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 36px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
-.pl { display: inline-flex; align-items: center; gap: 10px; }
-.pl img { height: 30px; width: auto; }
+.plist { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px 48px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.pl { display: inline-flex; align-items: center; }
+.pl img { height: 30px; width: auto; opacity: .85; }
+@media (prefers-color-scheme: dark) { .pl img { filter: invert(1); } }
 .plist span.more { font-family: var(--sans); font-size: 14px; color: var(--ink-3); align-self: center; }
 
 /* Sections */
@@ -226,7 +227,7 @@ footer a { color: var(--ink-2); }
   .grid { grid-template-columns: 1fr; }
   .step h3 { font-size: 27px; }
   .step-num { font-size: 36px; min-width: 30px; }
-  .plist { font-size: 14px; gap: 14px 22px; }
+  .plist { font-size: 14px; gap: 18px 32px; }
   .pl img { height: 24px; }
   .hero { top: 57px; }
   .code pre { padding: 48px 18px 16px; }
@@ -280,7 +281,7 @@ footer a { color: var(--ink-2); }
 
 <div class="platforms wrap">
   <p>Streams to any platform that accepts RTMP or RTMPS</p>
-  <div class="plist"><span class="pl"><img src="assets/logos/youtube.png" alt="" width="45" height="32" loading="lazy">YouTube</span><span class="pl"><img src="assets/logos/facebook.png" alt="" width="32" height="32" loading="lazy">Facebook</span><span class="pl"><img src="assets/logos/twitch.png" alt="" width="32" height="32" loading="lazy">Twitch</span><span class="pl"><img src="assets/logos/kick.png" alt="" width="29" height="32" loading="lazy">Kick</span><span class="pl"><img src="assets/logos/x.png" alt="" width="32" height="32" loading="lazy">X</span><span class="pl"><img src="assets/logos/linkedin.png" alt="" width="32" height="32" loading="lazy">LinkedIn</span><span class="more">and more</span></div>
+  <div class="plist"><span class="pl"><img src="assets/logos/youtube.png" alt="YouTube" width="45" height="32" loading="lazy"></span><span class="pl"><img src="assets/logos/facebook.png" alt="Facebook" width="32" height="32" loading="lazy"></span><span class="pl"><img src="assets/logos/twitch.png" alt="Twitch" width="32" height="32" loading="lazy"></span><span class="pl"><img src="assets/logos/kick.png" alt="Kick" width="29" height="32" loading="lazy"></span><span class="pl"><img src="assets/logos/x.png" alt="X" width="32" height="32" loading="lazy"></span><span class="pl"><img src="assets/logos/linkedin.png" alt="LinkedIn" width="32" height="32" loading="lazy"></span></div>
 </div>
 
 <section class="block wrap" id="features">
