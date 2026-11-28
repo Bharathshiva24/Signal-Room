@@ -4,7 +4,7 @@
 your videos live to YouTube, Facebook, Twitch or any platform that accepts
 RTMP/RTMPS, around the clock, with no streaming app running on your computer.
 
-- **Website & full guide:** https://bharathshiva24.github.io/Signal-Room/
+- **Website & full guide:** https://signal-room-taupe.vercel.app/
 - **License:** MIT, free to use, change and share
 
 ![Signal Room dashboard](docs/assets/dashboard.png)
@@ -36,7 +36,7 @@ it prints and sign in.
 
 **The complete step-by-step guide** (creating the free Oracle server, the
 firewall, SSH, HTTPS, connecting each platform and keeping it secure) is on the
-website: https://bharathshiva24.github.io/Signal-Room/#guide
+website: https://signal-room-taupe.vercel.app/#guide
 
 ## Requirements
 
@@ -113,7 +113,7 @@ routes/               dashboard API, public API, sign-in, media, live events
 views/, public/       the dashboard
 scripts/install.sh    first-time server setup
 scripts/update.sh     one-command updates
-docs/                 the product website (GitHub Pages)
+docs/                 the product website (hosted on Vercel)
 ```
 
 ## Responsible use
