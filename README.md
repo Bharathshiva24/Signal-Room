@@ -4,7 +4,7 @@
 your videos live to YouTube, Facebook, Twitch or any platform that accepts
 RTMP/RTMPS, around the clock, with no streaming app running on your computer.
 
-- **Website & full guide:** https://signal-room-taupe.vercel.app/
+- **Website & full guide:** https://signal-room-live.vercel.app/
 - **License:** MIT, free to use, change and share
 
 ![Signal Room on a laptop, tablet and phone](docs/assets/devices.png)
@@ -36,7 +36,7 @@ it prints and sign in.
 
 **The complete step-by-step guide** (creating the free Oracle server, the
 firewall, SSH, HTTPS, connecting each platform and keeping it secure) is on the
-website: https://signal-room-taupe.vercel.app/#guide
+website: https://signal-room-live.vercel.app/#guide
 
 ## Requirements
 
