@@ -7,7 +7,7 @@ RTMP/RTMPS, around the clock, with no streaming app running on your computer.
 - **Website & full guide:** https://signal-room-taupe.vercel.app/
 - **License:** MIT, free to use, change and share
 
-![Signal Room dashboard](docs/assets/dashboard.png)
+![Signal Room on a laptop, tablet and phone](docs/assets/devices.png)
 
 ## Features
 

@@ -7,7 +7,10 @@
 <meta name="description" content="Open-source, self-hosted 24/7 live streaming. Loop your videos live to YouTube, Facebook, Twitch or any RTMP platform from a free cloud server.">
 <meta property="og:title" content="Signal Room — 24/7 live streaming you host yourself">
 <meta property="og:description" content="Loop your videos live to YouTube, Facebook, Twitch and more, around the clock, from a free cloud server. Open source.">
-<meta property="og:image" content="https://signal-room-taupe.vercel.app/assets/dashboard.png">
+<meta property="og:image" content="https://signal-room-taupe.vercel.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://signal-room-taupe.vercel.app/">
 <meta property="og:url" content="https://signal-room-taupe.vercel.app/">
@@ -50,7 +53,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 .narrow { max-width: 760px; margin: 0 auto; }
 
@@ -87,9 +90,9 @@ h1 em { font-style: italic; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .fine { font-size: 13px; color: var(--ink-3); }
 
-/* Hero visual: deep-blue abstract band with the app inset */
-.visual { position: relative; margin: 0 auto; max-width: 1240px; padding: 0 24px; }
-.band { position: relative; overflow: hidden; border-radius: 4px; height: clamp(300px, 50vw, 660px);
+/* Hero visual: deep-blue abstract band with the devices standing in front */
+.visual { position: relative; margin: 0 auto; max-width: 1280px; padding: 0 24px; }
+.band { position: absolute; left: 24px; right: 24px; top: 0; height: 74%; overflow: hidden; border-radius: 4px;
   background:
     radial-gradient(120% 80% at 20% 110%, rgba(140, 220, 255, .55), transparent 55%),
     radial-gradient(90% 70% at 85% 10%, rgba(20, 90, 200, .7), transparent 60%),
@@ -102,11 +105,8 @@ h1 em { font-style: italic; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @keyframes drift { to { transform: rotate(-18deg) translateX(192px); } }
 @media (prefers-reduced-motion: reduce) { .band::before, .mark b { animation: none; } }
-.shot { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); top: 13%; bottom: 0; width: min(86%, 1040px); border-radius: 10px 10px 0 0; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 20, 50, .45), 0 0 0 1px rgba(255,255,255,.18); background: #f2f2f7; }
-.shot img { width: 100%; height: auto; }
-.shot .dark { display: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot .light { display: none; } :root:not([data-theme="light"]) .shot .dark { display: block; } }
-:root[data-theme="dark"] .shot .light { display: none; } :root[data-theme="dark"] .shot .dark { display: block; }
+.devices { position: relative; z-index: 2; display: block; width: min(100%, 1200px); margin: 0 auto; padding-top: clamp(28px, 5vw, 64px); }
+.devices img { width: 100%; height: auto; }
 
 /* Platforms strip */
 .platforms { padding-top: 44px; padding-bottom: 10px; text-align: center; }
@@ -144,7 +144,7 @@ h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px
 .frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg-soft); }
 .frame figcaption { font-size: 13px; color: var(--ink-3); padding: 12px 16px; border-top: 1px solid var(--line); background: var(--bg); }
 .phone { display: grid; grid-template-columns: 1fr; gap: 18px; }
-.phone .frame img { max-height: 520px; width: auto; margin: 22px auto; border-radius: 26px; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
+.frame img.phone-shot { width: min(300px, 72%); margin: 24px auto; border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
 
 /* Guide */
 .guide { display: grid; grid-template-columns: 220px 1fr; gap: 56px; margin-top: 44px; }
@@ -223,11 +223,10 @@ footer a { color: var(--ink-2); }
 @media (max-width: 560px) {
   .wrap { padding: 0 16px; }
   .visual { padding: 0 16px; }
+  .band { left: 16px; right: 16px; }
+  .platforms { padding-top: 28px; }
   .hero { padding-top: 60px; padding-bottom: 44px; }
-  .band { height: 260px; }
-  .shot { top: 14%; }
   .grid { grid-template-columns: 1fr; }
-  .shot { width: 92%; }
   .step h3 { font-size: 27px; }
   .step-num { font-size: 36px; min-width: 30px; }
   .plist { font-size: 22px; gap: 6px 22px; }
@@ -270,13 +269,12 @@ footer a { color: var(--ink-2); }
   </div>
 </header>
 
-<div class="visual" aria-hidden="false">
-  <div class="band">
-    <div class="shot">
-      <img class="light" src="assets/dashboard.webp" width="1440" height="900" alt="Signal Room dashboard with one stream live to YouTube and two ready for Twitch and Facebook, plus a video library">
-      <img class="dark" src="assets/dashboard-dark.webp" width="1440" height="900" alt="Signal Room dashboard in dark mode" loading="lazy">
-    </div>
-  </div>
+<div class="visual">
+  <div class="band" aria-hidden="true"></div>
+  <picture class="devices">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/devices-dark-1200.webp 1200w, assets/devices-dark.webp 2400w" sizes="(max-width: 1240px) 96vw, 1200px">
+    <img src="assets/devices-light.webp" srcset="assets/devices-light-1200.webp 1200w, assets/devices-light.webp 2400w" sizes="(max-width: 1240px) 96vw, 1200px" width="2400" height="1086" alt="Signal Room on a laptop, tablet and phone: three streams with one live to YouTube, the New Stream sheet with Twitch selected, and the phone dashboard">
+  </picture>
 </div>
 
 <div class="platforms wrap">
@@ -314,8 +312,8 @@ footer a { color: var(--ink-2); }
   </div>
 
   <div class="gallery">
-    <figure class="frame" style="margin:0"><img src="assets/stream-editor.webp" width="1440" height="900" alt="New Stream sheet with platform picker set to Twitch, stream key and server fields, and a video picker" loading="lazy"><figcaption>Pick a platform, paste its stream key, choose the videos.</figcaption></figure>
-    <figure class="frame" style="margin:0"><img src="assets/phone.webp" width="393" height="852" alt="Signal Room dashboard on a phone in dark mode" loading="lazy"><figcaption>Check on your streams from your phone.</figcaption></figure>
+    <figure class="frame" style="margin:0"><img src="assets/stream-editor.webp" width="2880" height="1800" alt="New Stream sheet with platform picker set to Twitch, stream key and server fields, and a video picker" loading="lazy"><figcaption>Pick a platform, paste its stream key, choose the videos.</figcaption></figure>
+    <figure class="frame" style="margin:0"><img class="phone-shot" src="assets/phone.webp" width="786" height="1706" alt="Signal Room dashboard on a phone in dark mode" loading="lazy"><figcaption>Check on your streams from your phone.</figcaption></figure>
   </div>
 </section>
 
@@ -563,7 +561,7 @@ icacls $HOME\.ssh\signal-room.key /inheritance:r /grant:r "$($env:USERNAME):(R)"
 <footer>
   <div class="wrap">
     <span>Signal Room · MIT License · Open source</span>
-    <span>Not affiliated with YouTube, Meta, Twitch, Kick, X, LinkedIn or Oracle. All names belong to their owners.</span>
+    <span>Not affiliated with YouTube, Meta, Twitch, Kick, X, LinkedIn or Oracle. All names belong to their owners. Demo photos from <a href="https://www.pexels.com">Pexels</a> (João Vítor Heinrichs, Kátio de Oliveira, Amal A S, Kai Pilger).</span>
     <span><a href="https://github.com/Bharathshiva24/Signal-Room">Source</a> · <a href="https://github.com/Bharathshiva24/Signal-Room/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/Bharathshiva24/Signal-Room/issues">Issues</a></span>
   </div>
 </footer>
