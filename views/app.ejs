@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Signal Room">
+  <title>Signal Room</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff3b30'/%3E%3Ccircle cx='32' cy='32' r='7' fill='white'/%3E%3Cpath d='M19 45a18 18 0 0 1 0-26M45 19a18 18 0 0 1 0 26' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css?v=<%= version %>">
+</head>
+<body data-username="<%= username %>" data-version="<%= version %>">
+  <header class="toolbar">
+    <div class="toolbar-inner">
+      <div class="brand">
+        <span class="app-icon" aria-hidden="true"></span>
+        <span class="brand-name">Signal Room</span>
+      </div>
+
+      <button class="island" id="island" type="button" aria-expanded="false" aria-controls="island-panel">
+        <span class="island-dot" id="island-dot"></span>
+        <span class="island-label" id="island-label">Loading</span>
+        <span class="island-metrics" id="island-metrics"></span>
+      </button>
+
+      <div class="toolbar-actions">
+        <button class="btn btn-tinted hide-sm" type="button" data-action="upload">
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-upload"/></svg>Upload
+        </button>
+        <button class="icon-btn" type="button" data-action="settings" aria-label="Settings">
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-sliders"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="island-panel" id="island-panel" hidden></div>
+  </header>
+
+  <main class="page">
+    <section class="section" aria-labelledby="streams-title">
+      <div class="section-head">
+        <div>
+          <h1 class="large-title" id="streams-title">Streams</h1>
+          <p class="section-sub" id="streams-sub">&nbsp;</p>
+        </div>
+        <button class="btn btn-tinted" type="button" data-action="new-stream">
+          <svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg>New Stream
+        </button>
+      </div>
+      <div class="stream-grid" id="stream-grid"></div>
+    </section>
+
+    <section class="section" aria-labelledby="library-title">
+      <div class="section-head">
+        <div>
+          <h2 class="title" id="library-title">Library</h2>
+          <p class="section-sub" id="library-sub">&nbsp;</p>
+        </div>
+        <div class="head-actions">
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+            <input type="search" id="library-search" placeholder="Search" aria-label="Search videos">
+          </label>
+          <button class="btn btn-gray" type="button" data-action="add-link">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-link"/></svg><span class="hide-sm">Add Link</span>
+          </button>
+          <button class="btn btn-filled" type="button" data-action="upload">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-upload"/></svg>Upload
+          </button>
+        </div>
+      </div>
+      <div class="library-grid" id="library-grid"></div>
+    </section>
+  </main>
+
+  <input type="file" id="file-input" accept="video/*,.mkv,.flv,.ts,.m4v" multiple hidden>
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="drop-card">
+      <svg class="icon icon-xl" viewBox="0 0 24 24"><use href="#i-upload"/></svg>
+      <p>Drop videos to upload</p>
+    </div>
+  </div>
+  <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+  <dialog class="sheet" id="sheet"></dialog>
+  <dialog class="alert" id="alert"></dialog>
+  <div class="menu" id="menu" role="menu" hidden></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4" fill="currentColor"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.5H15"/></g></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 7h14M5 12h10M5 17h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M6 9h12M6 15h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></g></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5M7.5 9 12 4.5 16.5 9"/><path d="M5 14.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-3.5"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></g></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h9v9M18 6 6.5 17.5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4L9 19H5v-4z"/></g></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-broadcast" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.2 18.8a9.6 9.6 0 0 1 0-13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/></g></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor"/></g></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17v.01"/></g></symbol>
+  </svg>
+
+  <script src="/js/app.js?v=<%= version %>" defer></script>
+</body>
+</html>

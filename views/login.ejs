@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Sign In — Signal Room</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff3b30'/%3E%3Ccircle cx='32' cy='32' r='7' fill='white'/%3E%3Cpath d='M19 45a18 18 0 0 1 0-26M45 19a18 18 0 0 1 0 26' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css?v=<%= version %>">
+</head>
+<body class="login-body">
+  <main class="login">
+    <span class="app-icon app-icon-lg" aria-hidden="true"></span>
+    <h1 class="login-title">Signal Room</h1>
+    <p class="login-sub">Sign in to manage your live streams.</p>
+
+    <% if (error) { %>
+      <p class="login-error" role="alert"><%= error %></p>
+    <% } %>
+
+    <form method="POST" action="/login" class="login-form">
+      <div class="inset-group">
+        <label class="inset-row">
+          <span class="visually-hidden">Username</span>
+          <input type="text" name="username" placeholder="Username" autocomplete="username" autocapitalize="off" required autofocus>
+        </label>
+        <label class="inset-row">
+          <span class="visually-hidden">Password</span>
+          <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-filled btn-block btn-lg">Sign In</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Secrets and personal data — never commit
+.env
+data/*
+!data/.gitkeep
+uploads/*
+!uploads/.gitkeep
+*.key
+*.pem
+
+# OS / editor
+.DS_Store
+*.log
+bin/

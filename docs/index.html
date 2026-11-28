@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Room — 24/7 live streaming you host yourself</title>
+<meta name="description" content="Open-source, self-hosted 24/7 live streaming. Loop your videos live to YouTube, Facebook, Twitch or any RTMP platform from a free cloud server.">
+<meta property="og:title" content="Signal Room — 24/7 live streaming you host yourself">
+<meta property="og:description" content="Loop your videos live to YouTube, Facebook, Twitch and more, around the clock, from a free cloud server. Open source.">
+<meta property="og:image" content="assets/dashboard.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='13' width='2.4' height='6' rx='1.2'/%3E%3Crect x='11.6' y='9' width='2.4' height='14' rx='1.2'/%3E%3Crect x='16.2' y='6' width='2.4' height='20' rx='1.2'/%3E%3Crect x='20.8' y='10' width='2.4' height='12' rx='1.2'/%3E%3C/g%3E%3Ccircle cx='26' cy='16' r='2' fill='%23ff3b30'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f5f5f3;
+  --bg-bar: #ebebe8;
+  --ink: #111111;
+  --ink-2: #4a4a48;
+  --ink-3: #7a7a77;
+  --line: #e4e4e0;
+  --card: #ffffff;
+  --accent: #1f6feb;
+  --live: #ff3b30;
+  --code-bg: #111214;
+  --code-ink: #e8e8e6;
+  --btn: #111111;
+  --btn-ink: #ffffff;
+  --radius: 14px;
+  --serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0c0d; --bg-soft: #151517; --bg-bar: #19191b; --ink: #f2f2f0; --ink-2: #b9b9b5; --ink-3: #8a8a86;
+    --line: #26262a; --card: #141416; --code-bg: #08090a; --btn: #f2f2f0; --btn-ink: #0c0c0d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c0c0d; --bg-soft: #151517; --bg-bar: #19191b; --ink: #f2f2f0; --ink-2: #b9b9b5; --ink-3: #8a8a86;
+  --line: #26262a; --card: #141416; --code-bg: #08090a; --btn: #f2f2f0; --btn-ink: #0c0c0d;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.narrow { max-width: 760px; margin: 0 auto; }
+
+/* Announcement + nav */
+.bar { background: var(--bg-bar); text-align: center; font-size: 13px; padding: 9px 16px; color: var(--ink-2); }
+.bar a { color: var(--ink); font-weight: 500; margin-left: 6px; }
+nav.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+nav.top.scrolled { border-bottom-color: var(--line); }
+nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
+.mark { display: inline-flex; gap: 2.5px; align-items: center; height: 20px; }
+.mark i { display: block; width: 2.5px; border-radius: 2px; background: var(--ink); }
+.mark i:nth-child(1) { height: 7px; } .mark i:nth-child(2) { height: 13px; } .mark i:nth-child(3) { height: 19px; } .mark i:nth-child(4) { height: 11px; }
+.mark b { width: 5px; height: 5px; border-radius: 50%; background: var(--live); margin-left: 3px; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.links { display: flex; align-items: center; gap: 26px; font-size: 14px; color: var(--ink-2); }
+.links a { text-decoration: none; }
+.links a:hover { color: var(--ink); }
+.links .sep { width: 1px; height: 18px; background: var(--line); }
+.links .gh { color: var(--ink); font-weight: 500; }
+.menu-btn { display: none; background: none; border: 0; color: var(--ink); padding: 8px; margin-right: -8px; cursor: pointer; }
+
+/* Hero */
+.hero { text-align: center; padding-top: 84px; padding-bottom: 56px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; text-decoration: none; background: var(--bg); }
+.pill:hover { border-color: var(--ink-3); }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(46px, 8.4vw, 96px); line-height: 0.98; letter-spacing: -0.02em; margin: 26px auto 22px; max-width: 900px; }
+h1 em { font-style: italic; }
+.lede { max-width: 560px; margin: 0 auto; font-size: 17px; color: var(--ink-2); }
+.cta { margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--btn); color: var(--btn-ink); text-decoration: none; font-size: 15px; font-weight: 500; padding: 13px 24px; border-radius: 3px; border: 1px solid var(--btn); transition: opacity .15s; }
+.btn:hover { opacity: .85; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.fine { font-size: 13px; color: var(--ink-3); }
+
+/* Hero visual: deep-blue abstract band with the app inset */
+.visual { position: relative; margin: 0 auto; max-width: 1240px; padding: 0 24px; }
+.band { position: relative; overflow: hidden; border-radius: 4px; height: clamp(300px, 50vw, 660px);
+  background:
+    radial-gradient(120% 80% at 20% 110%, rgba(140, 220, 255, .55), transparent 55%),
+    radial-gradient(90% 70% at 85% 10%, rgba(20, 90, 200, .7), transparent 60%),
+    linear-gradient(160deg, #05264a 0%, #0a4f8a 38%, #0b78b8 58%, #063561 80%, #041a33 100%);
+}
+.band::before { content: ""; position: absolute; inset: -40%; transform: rotate(-18deg);
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 38px, rgba(255,255,255,.07) 38px 41px, rgba(255,255,255,0) 41px 90px, rgba(170,230,255,.10) 90px 96px);
+  filter: blur(6px); animation: drift 26s linear infinite; }
+.band::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes drift { to { transform: rotate(-18deg) translateX(192px); } }
+@media (prefers-reduced-motion: reduce) { .band::before, .mark b { animation: none; } }
+.shot { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); top: 13%; bottom: 0; width: min(86%, 1040px); border-radius: 10px 10px 0 0; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 20, 50, .45), 0 0 0 1px rgba(255,255,255,.18); background: #f2f2f7; }
+.shot img { width: 100%; height: auto; }
+.shot .dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot .light { display: none; } :root:not([data-theme="light"]) .shot .dark { display: block; } }
+:root[data-theme="dark"] .shot .light { display: none; } :root[data-theme="dark"] .shot .dark { display: block; }
+
+/* Platforms strip */
+.platforms { padding-top: 44px; padding-bottom: 10px; text-align: center; }
+.platforms p { margin: 0 0 14px; font-size: 13px; color: var(--ink-3); letter-spacing: .02em; }
+.plist { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; font-family: var(--serif); font-size: 26px; color: var(--ink-2); }
+.plist span.more { font-family: var(--sans); font-size: 14px; color: var(--ink-3); align-self: center; }
+
+/* Sections */
+section.block { padding-top: 96px; padding-bottom: 24px; }
+.eyebrow { font-size: 13px; font-weight: 500; color: var(--ink-3); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 14px; }
+h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 56px); line-height: 1.04; letter-spacing: -0.015em; margin: 0 0 18px; }
+h2 em { font-style: italic; }
+.section-lede { font-size: 17px; color: var(--ink-2); max-width: 620px; margin: 0; }
+h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 44px; }
+.feat { background: var(--bg); padding: 28px 26px 30px; }
+.feat .n { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--ink-3); margin-bottom: 18px; display: block; }
+.feat p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+/* How it works */
+.flow { display: grid; grid-template-columns: 1fr auto 1.25fr auto 1fr; align-items: center; gap: 14px; margin-top: 44px; }
+.node { border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; background: var(--card); min-height: 168px; }
+.node.core { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.node.core p, .node.core li { color: color-mix(in srgb, var(--bg) 78%, transparent); }
+.node .tag { font-size: 12px; color: var(--ink-3); margin-bottom: 8px; display: block; }
+.node.core .tag { color: color-mix(in srgb, var(--bg) 60%, transparent); }
+.node p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.node ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+.arrow { color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; text-align: center; }
+.arrow svg { width: 44px; height: 14px; }
+
+/* Gallery */
+.gallery { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; margin-top: 44px; align-items: start; }
+.frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg-soft); }
+.frame figcaption { font-size: 13px; color: var(--ink-3); padding: 12px 16px; border-top: 1px solid var(--line); background: var(--bg); }
+.phone { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.phone .frame img { max-height: 520px; width: auto; margin: 22px auto; border-radius: 26px; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
+
+/* Guide */
+.guide { display: grid; grid-template-columns: 220px 1fr; gap: 56px; margin-top: 44px; }
+.guide > *, .flow > *, .gallery > *, .checks > * { min-width: 0; }
+.toc { position: sticky; top: 84px; align-self: start; font-size: 14px; }
+.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+.toc a { display: block; padding: 6px 0 6px 16px; margin-left: -1px; border-left: 1px solid transparent; text-decoration: none; color: var(--ink-3); }
+.toc a:hover { color: var(--ink); }
+.toc a.on { color: var(--ink); border-left-color: var(--ink); }
+.step { padding: 0 0 52px; border-bottom: 1px solid var(--line); margin-bottom: 52px; }
+.step:last-child { border-bottom: 0; }
+.step-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; }
+.step-num { font-family: var(--serif); font-size: 44px; line-height: 1; color: var(--ink-3); min-width: 40px; }
+.step h3 { font-family: var(--serif); font-weight: 400; font-size: 32px; letter-spacing: -0.01em; margin: 0; }
+.step p, .step li { color: var(--ink-2); }
+.step ol, .step ul { padding-left: 22px; }
+.step li { margin: 6px 0; }
+.step strong { color: var(--ink); font-weight: 600; }
+code { font-family: var(--mono); font-size: .86em; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; word-break: break-word; }
+.code { position: relative; margin: 14px 0 18px; }
+.code pre { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 18px 20px; padding-right: 76px; overflow-x: auto; font: 13.5px/1.65 var(--mono); }
+.code pre .c { color: #8b949e; }
+.copy { position: absolute; top: 10px; right: 10px; font: 500 12px var(--sans); color: #d8d8d6; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.copy:hover { background: rgba(255,255,255,.16); }
+.note { border: 1px solid var(--line); background: var(--bg-soft); border-radius: 10px; padding: 14px 16px; font-size: 14.5px; color: var(--ink-2); margin: 16px 0; }
+.note.warn { border-color: color-mix(in srgb, #f59e0b 45%, var(--line)); background: color-mix(in srgb, #f59e0b 8%, var(--bg)); }
+.note strong { color: var(--ink); }
+table.spec { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 14px 0; }
+table.spec th, table.spec td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.spec th { font-weight: 600; color: var(--ink); width: 34%; }
+table.spec td { color: var(--ink-2); }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 18px 0 0; }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font: 500 14px var(--sans); color: var(--ink-3); cursor: pointer; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabpanel { padding: 6px 0 0; }
+.tabpanel[hidden] { display: none; }
+
+/* Security */
+.checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 44px; }
+.check { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: var(--card); }
+.check ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.check li { position: relative; padding-left: 26px; margin: 10px 0; font-size: 15px; color: var(--ink-2); }
+.check li::before { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.check li::after { content: ""; position: absolute; left: 4.5px; top: 9px; width: 4px; height: 7px; border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+
+/* FAQ */
+details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+details:first-of-type { border-top: 1px solid var(--line); margin-top: 36px; }
+summary { cursor: pointer; list-style: none; font-size: 17px; font-weight: 500; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-weight: 300; font-size: 22px; line-height: 1; color: var(--ink-3); transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { color: var(--ink-2); margin: 12px 0 0; max-width: 680px; }
+
+/* Closing + footer */
+.closing { text-align: center; padding-top: 120px; padding-bottom: 110px; }
+.closing h2 { font-size: clamp(40px, 6vw, 72px); }
+footer { border-top: 1px solid var(--line); padding: 34px 0 44px; font-size: 13px; color: var(--ink-3); }
+footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+footer a { color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .links { display: none; }
+  .links.open { display: flex; position: absolute; top: 60px; left: 0; right: 0; flex-direction: column; align-items: flex-start; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 24px 16px; }
+  .links.open a { padding: 10px 0; width: 100%; }
+  .links.open .sep { display: none; }
+  .menu-btn { display: block; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .arrow { transform: rotate(90deg); padding: 6px 0; }
+  .gallery { grid-template-columns: 1fr; }
+  .guide { grid-template-columns: 1fr; gap: 0; }
+  .toc { display: none; }
+  .checks { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  .visual { padding: 0 16px; }
+  .hero { padding-top: 60px; padding-bottom: 44px; }
+  .band { height: 260px; }
+  .shot { top: 14%; }
+  .grid { grid-template-columns: 1fr; }
+  .shot { width: 92%; }
+  .step h3 { font-size: 27px; }
+  .step-num { font-size: 36px; min-width: 30px; }
+  .plist { font-size: 22px; gap: 6px 22px; }
+  .code pre { padding: 48px 18px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar">Open source · MIT licensed · Free to self-host <a href="https://github.com/Bharathshiva24/Signal-Room">View on GitHub →</a></div>
+
+<nav class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Signal Room home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>Signal Room</a>
+    <div class="links" id="links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#guide">Setup guide</a>
+      <a href="#security">Security</a>
+      <a href="#faq">FAQ</a>
+      <span class="sep"></span>
+      <a class="gh" href="https://github.com/Bharathshiva24/Signal-Room">GitHub</a>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="links">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <a class="pill" href="#how">Self-hosted 24/7 live streaming <span aria-hidden="true">→</span></a>
+  <h1>Your channel, live <em>around the clock.</em></h1>
+  <p class="lede">Signal Room loops your videos live to YouTube, Facebook, Twitch and any RTMP platform, from a free cloud server you own. No streaming app on your computer, and no monthly fee.</p>
+  <div class="cta">
+    <div class="btn-row">
+      <a class="btn" href="#guide">Set up your own</a>
+      <a class="btn ghost" href="https://github.com/Bharathshiva24/Signal-Room">View source</a>
+    </div>
+    <span class="fine">Free and open source · About 30 minutes to set up</span>
+  </div>
+</header>
+
+<div class="visual" aria-hidden="false">
+  <div class="band">
+    <div class="shot">
+      <img class="light" src="assets/dashboard.webp" width="1440" height="900" alt="Signal Room dashboard with one stream live to YouTube and two ready for Twitch and Facebook, plus a video library">
+      <img class="dark" src="assets/dashboard-dark.webp" width="1440" height="900" alt="Signal Room dashboard in dark mode" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<div class="platforms wrap">
+  <p>Streams to any platform that accepts RTMP or RTMPS</p>
+  <div class="plist"><span>YouTube</span><span>Facebook</span><span>Twitch</span><span>Kick</span><span>X</span><span>LinkedIn</span><span class="more">and more</span></div>
+</div>
+
+<section class="block wrap" id="features">
+  <p class="eyebrow">Features</p>
+  <h2>Everything a 24/7 channel needs, <em>nothing it doesn't.</em></h2>
+  <p class="section-lede">A small web app and ffmpeg, supervised on your own server. Upload once, go live, and close your laptop.</p>
+  <div class="grid">
+    <div class="feat"><span class="n">01</span><h3>Several streams at once</h3><p>Each stream has its own destination, key, video queue and quality. Run a lo-fi channel and a nature channel side by side.</p></div>
+    <div class="feat"><span class="n">02</span><h3>Any platform</h3><p>Presets for YouTube, Facebook and Twitch, and a custom server field for Kick, X, LinkedIn and anything else that speaks RTMP/RTMPS.</p></div>
+    <div class="feat"><span class="n">03</span><h3>Healthy streams</h3><p>Each upload is converted once to a constant bitrate with a keyframe every 2 seconds, so platforms report "Good" health and streaming needs almost no CPU.</p></div>
+    <div class="feat"><span class="n">04</span><h3>Start on standby</h3><p>A still picture holds the stream until you press Go Live on the platform, then your video starts from its very first second.</p></div>
+    <div class="feat"><span class="n">05</span><h3>Self-healing</h3><p>Dropped connections reconnect with backoff. Streams resume on their own after a server restart or an update.</p></div>
+    <div class="feat"><span class="n">06</span><h3>At a glance</h3><p>Live previews, upload progress, bitrate, speed, server health and estimated monthly data, in light or dark, on desktop or phone.</p></div>
+    <div class="feat"><span class="n">07</span><h3>Live feeds</h3><p>Relay an .m3u8 or RTMP feed, or receive one from OBS on your computer. Only for feeds you have permission to rebroadcast.</p></div>
+    <div class="feat"><span class="n">08</span><h3>REST API</h3><p>Create streams, add videos and start or stop broadcasts from scripts and automations with an API key.</p></div>
+    <div class="feat"><span class="n">09</span><h3>Yours, end to end</h3><p>Your videos, keys and settings live on your server. Nothing is sent anywhere except the streams you start.</p></div>
+  </div>
+</section>
+
+<section class="block wrap" id="how">
+  <p class="eyebrow">How it works</p>
+  <h2>Upload once. <em>Stay live.</em></h2>
+  <p class="section-lede">Signal Room runs on a small cloud server, so your stream keeps going when your computer sleeps.</p>
+  <div class="flow">
+    <div class="node"><span class="tag">1 · You</span><h3>Your videos</h3><p>Upload MP4s from your browser, or add a direct link. Each is prepared once for streaming.</p></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 44 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 7h42M36 1l6 6-6 6"/></svg>HTTPS</div>
+    <div class="node core"><span class="tag">2 · Your server</span><h3>Signal Room</h3><ul><li>Loops each queue in order, forever</li><li>One supervised ffmpeg per stream</li><li>Reconnects and resumes on its own</li></ul></div>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 44 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M0 7h42M36 1l6 6-6 6"/></svg>RTMP(S)</div>
+    <div class="node"><span class="tag">3 · Your audience</span><h3>Your platforms</h3><p>YouTube, Facebook, Twitch or any RTMP destination, one stream key per stream.</p></div>
+  </div>
+
+  <div class="gallery">
+    <figure class="frame" style="margin:0"><img src="assets/stream-editor.webp" width="1440" height="900" alt="New Stream sheet with platform picker set to Twitch, stream key and server fields, and a video picker" loading="lazy"><figcaption>Pick a platform, paste its stream key, choose the videos.</figcaption></figure>
+    <figure class="frame" style="margin:0"><img src="assets/phone.webp" width="393" height="852" alt="Signal Room dashboard on a phone in dark mode" loading="lazy"><figcaption>Check on your streams from your phone.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block wrap" id="guide">
+  <p class="eyebrow">Setup guide</p>
+  <h2>Your own Signal Room, <em>step by step.</em></h2>
+  <p class="section-lede">This guide uses Oracle Cloud's Always Free tier, which is enough to run several 24/7 streams. Any Ubuntu 22.04/24.04 server with ports 80 and 443 works the same way from step 4.</p>
+
+  <div class="guide">
+    <aside class="toc" aria-label="Guide steps">
+      <ol>
+        <li><a href="#s0">Before you start</a></li>
+        <li><a href="#s1">Oracle Cloud account</a></li>
+        <li><a href="#s2">Create the server</a></li>
+        <li><a href="#s3">Open the firewall</a></li>
+        <li><a href="#s4">Connect with SSH</a></li>
+        <li><a href="#s5">Install Signal Room</a></li>
+        <li><a href="#s6">Sign in &amp; secure</a></li>
+        <li><a href="#s7">Connect platforms</a></li>
+        <li><a href="#s8">Go live</a></li>
+        <li><a href="#s9">Keep it running</a></li>
+      </ol>
+    </aside>
+
+    <div class="steps">
+      <article class="step" id="s0">
+        <div class="step-head"><span class="step-num">0</span><h3>Before you start</h3></div>
+        <table class="spec">
+          <tr><th>A cloud server</th><td>Free with Oracle Cloud Always Free (below), or any Ubuntu 22.04/24.04 VPS with at least 1 GB RAM.</td></tr>
+          <tr><th>A streaming account</th><td>YouTube, Facebook, Twitch or another platform, with live streaming enabled. YouTube can take up to 24 hours to enable live streaming on a new channel.</td></tr>
+          <tr><th>Your videos</th><td>MP4 files you own or are licensed to broadcast. Any common format works; Signal Room prepares them for streaming.</td></tr>
+          <tr><th>A terminal</th><td>Terminal on Mac or Linux, or PowerShell on Windows 10/11. You'll paste a few commands.</td></tr>
+        </table>
+      </article>
+
+      <article class="step" id="s1">
+        <div class="step-head"><span class="step-num">1</span><h3>Create an Oracle Cloud account</h3></div>
+        <ol>
+          <li>Sign up at <a href="https://www.oracle.com/cloud/free/">oracle.com/cloud/free</a>. Oracle asks for a card to verify your identity. Always Free resources aren't charged.</li>
+          <li>Choose your <strong>home region</strong> carefully: it can't be changed later, and free servers are created there. Pick one close to you.</li>
+          <li>Turn on multi-factor authentication when prompted.</li>
+          <li>Set a <strong>budget alert</strong> so you hear about any unexpected cost: <em>Billing &amp; Cost Management → Budgets → Create budget</em>, with a small amount and your email.</li>
+        </ol>
+        <div class="note warn"><strong>Stay free:</strong> never click <em>Upgrade to Pay As You Go</em> unless you mean to, and only create <em>Always Free-eligible</em> resources.</div>
+      </article>
+
+      <article class="step" id="s2">
+        <div class="step-head"><span class="step-num">2</span><h3>Create the server</h3></div>
+        <ol>
+          <li>Open <strong>Menu → Compute → Instances → Create instance</strong> and give it a name, such as <code>signal-room</code>.</li>
+          <li><strong>Image:</strong> click <em>Change image</em> → <strong>Canonical Ubuntu 24.04</strong>.</li>
+          <li><strong>Shape:</strong> click <em>Change shape</em> and pick an Always Free shape:
+            <ul>
+              <li><strong>Ampere · VM.Standard.A1.Flex</strong> with up to <strong>2 OCPUs and 12 GB</strong> (best performance, but sometimes "out of capacity"), or</li>
+              <li><strong>AMD · VM.Standard.E2.1.Micro</strong> (1/8 OCPU, 1 GB, always available; fine for streaming, slower when preparing videos).</li>
+            </ul>
+          </li>
+          <li><strong>Networking:</strong> create a new virtual cloud network with a <strong>public subnet</strong>, and keep <em>Automatically assign public IPv4 address</em> on.</li>
+          <li><strong>SSH keys:</strong> choose <em>Generate a key pair for me</em> and click <strong>Download private key</strong>. Keep this file safe. It's the only way into your server.</li>
+          <li>Keep the default boot volume (about 50 GB; Always Free includes 200 GB in total) and click <strong>Create</strong>.</li>
+          <li>When it shows <strong>Running</strong>, copy the <strong>Public IP address</strong> from the instance page.</li>
+        </ol>
+      </article>
+
+      <article class="step" id="s3">
+        <div class="step-head"><span class="step-num">3</span><h3>Open the firewall for HTTPS</h3></div>
+        <p>Oracle blocks web traffic until you allow it. Only open what's needed:</p>
+        <ol>
+          <li>On the instance page, open the <strong>subnet</strong> → <strong>Security</strong> → <strong>Default Security List</strong> → <strong>Add Ingress Rules</strong>.</li>
+          <li>Add a rule: Source CIDR <code>0.0.0.0/0</code>, IP Protocol <strong>TCP</strong>, <strong>Destination</strong> Port Range <code>80</code>. Leave Source Port Range empty.</li>
+          <li>Add a second rule, identical, with Destination Port Range <code>443</code>.</li>
+          <li><em>Recommended:</em> edit the existing port <code>22</code> rule and change its Source CIDR to your own IP followed by <code>/32</code>, so only you can attempt SSH.</li>
+        </ol>
+        <div class="note"><strong>Don't open port 3000.</strong> Signal Room only listens inside the server; visitors reach it through HTTPS on 443. The installer opens 80 and 443 in the server's own firewall too.</div>
+      </article>
+
+      <article class="step" id="s4">
+        <div class="step-head"><span class="step-num">4</span><h3>Connect with SSH</h3></div>
+        <div class="tabs" role="tablist" data-tabs>
+          <button role="tab" aria-selected="true" aria-controls="ssh-mac" id="t-ssh-mac">Mac / Linux</button>
+          <button role="tab" aria-selected="false" aria-controls="ssh-win" id="t-ssh-win">Windows</button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="ssh-mac" aria-labelledby="t-ssh-mac">
+          <p>Move the key somewhere safe, lock its permissions, and connect. Replace <code>YOUR_SERVER_IP</code> with the public IP from step 2.</p>
+          <div class="code"><pre>mkdir -p ~/.ssh
+mv ~/Downloads/ssh-key-*.key ~/.ssh/signal-room.key
+chmod 600 ~/.ssh/signal-room.key</pre></div>
+          <div class="code"><pre>ssh -i ~/.ssh/signal-room.key ubuntu@YOUR_SERVER_IP</pre></div>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="ssh-win" aria-labelledby="t-ssh-win" hidden>
+          <p>In <strong>PowerShell</strong>, move the key into your <code>.ssh</code> folder, limit access to your account, and connect:</p>
+          <div class="code"><pre>mkdir $HOME\.ssh -Force
+Move-Item $HOME\Downloads\ssh-key-*.key $HOME\.ssh\signal-room.key
+icacls $HOME\.ssh\signal-room.key /inheritance:r /grant:r "$($env:USERNAME):(R)"</pre></div>
+          <div class="code"><pre>ssh -i $HOME\.ssh\signal-room.key ubuntu@YOUR_SERVER_IP</pre></div>
+        </div>
+        <p>Type <code>yes</code> the first time it asks about the fingerprint. You're in when the prompt reads <code>ubuntu@signal-room:~$</code>.</p>
+        <div class="note"><strong>Tip:</strong> paste one command at a time and wait for the prompt to come back before the next.</div>
+      </article>
+
+      <article class="step" id="s5">
+        <div class="step-head"><span class="step-num">5</span><h3>Install Signal Room</h3></div>
+        <p>On the server, download Signal Room and run the installer:</p>
+        <div class="code"><pre>git clone https://github.com/Bharathshiva24/Signal-Room.git ~/signal-room</pre></div>
+        <div class="code"><pre>bash ~/signal-room/scripts/install.sh</pre></div>
+        <p>It takes 3–6 minutes and:</p>
+        <ul>
+          <li>installs ffmpeg, Node.js, pm2 and Caddy, and adds swap on 1 GB machines;</li>
+          <li>creates <code>.env</code> with a random session secret and admin password (shown once, so write it down);</li>
+          <li>opens ports 80/443 in the server firewall and sets up <strong>free automatic HTTPS</strong> at <code>YOUR-IP-WITH-DASHES.sslip.io</code>;</li>
+          <li>starts Signal Room now and on every boot.</li>
+        </ul>
+        <p><strong>Have your own domain?</strong> Point an <code>A</code> record at the server IP, then run:</p>
+        <div class="code"><pre>bash ~/signal-room/scripts/install.sh --domain live.example.com --email you@example.com</pre></div>
+      </article>
+
+      <article class="step" id="s6">
+        <div class="step-head"><span class="step-num">6</span><h3>Sign in and secure it</h3></div>
+        <ol>
+          <li>Open the address the installer printed, such as <code>https://203-0-113-10.sslip.io</code>. It may take a minute for the HTTPS certificate to be issued.</li>
+          <li>Sign in as <code>admin</code> with the generated password.</li>
+          <li>Open <strong>Settings</strong> (the sliders icon) → <strong>Change password</strong>, and set one of at least 10 characters that you don't use anywhere else.</li>
+          <li>Need the API? Copy your key from <strong>Settings → API access</strong>. Regenerate it any time.</li>
+        </ol>
+      </article>
+
+      <article class="step" id="s7">
+        <div class="step-head"><span class="step-num">7</span><h3>Connect your platforms</h3></div>
+        <p>Every platform gives you a <strong>server URL</strong> and a <strong>stream key</strong>. In Signal Room, <strong>New Stream</strong> → pick the platform → paste the key. For several platforms, create one stream per platform.</p>
+        <div class="tabs" role="tablist" data-tabs>
+          <button role="tab" aria-selected="true" aria-controls="p-yt" id="t-p-yt">YouTube</button>
+          <button role="tab" aria-selected="false" aria-controls="p-fb" id="t-p-fb">Facebook</button>
+          <button role="tab" aria-selected="false" aria-controls="p-tw" id="t-p-tw">Twitch</button>
+          <button role="tab" aria-selected="false" aria-controls="p-ot" id="t-p-ot">Kick, X &amp; others</button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p-yt" aria-labelledby="t-p-yt">
+          <ol>
+            <li>Open <strong>YouTube Studio → Create → Go live → Stream</strong>.</li>
+            <li>Copy the <strong>Stream key</strong>. The server <code>rtmp://a.rtmp.youtube.com/live2</code> is filled in for you.</li>
+            <li>Running several YouTube streams at once? Use the key menu to <strong>create a new stream key</strong> for each. One key carries one stream.</li>
+          </ol>
+          <p class="fine">YouTube doesn't save broadcasts longer than 12 hours as videos. The live stream itself can run indefinitely.</p>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p-fb" aria-labelledby="t-p-fb" hidden>
+          <ol>
+            <li>Open <strong>Facebook Live Producer</strong> and choose <strong>Streaming software</strong>.</li>
+            <li>Copy the <strong>Stream key</strong>. If it shows a <strong>Server URL</strong> different from the one Signal Room fills in, paste Facebook's instead.</li>
+            <li>Facebook limits a single live video to 8 hours, so plan to restart the broadcast in Live Producer.</li>
+          </ol>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p-tw" aria-labelledby="t-p-tw" hidden>
+          <ol>
+            <li>Open <strong>Creator Dashboard → Settings → Stream</strong> and copy your <strong>Primary Stream key</strong>.</li>
+            <li>The server <code>rtmp://live.twitch.tv/app</code> is filled in for you.</li>
+            <li>In Signal Room's <strong>Settings → Stream bitrate</strong>, set <strong>6000</strong> or less. Twitch suggests up to about 6000 Kbps.</li>
+          </ol>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p-ot" aria-labelledby="t-p-ot" hidden>
+          <ol>
+            <li>Open the platform's live or "streaming software" settings (Kick's dashboard, X Media Studio Producer, LinkedIn Live or Instagram Live Producer, where your account has access).</li>
+            <li>Copy both the <strong>Server / Stream URL</strong> (<code>rtmp://</code> or <code>rtmps://</code>) and the <strong>Stream key</strong>.</li>
+            <li>In Signal Room choose <strong>Other</strong>, paste the server into <em>Server</em> and the key into <em>Stream key</em>.</li>
+          </ol>
+        </div>
+        <div class="note"><strong>Treat stream keys like passwords.</strong> Anyone with one can broadcast to your channel. Signal Room stores them only on your server and never shows them in full. Reset a key on the platform if it leaks.</div>
+      </article>
+
+      <article class="step" id="s8">
+        <div class="step-head"><span class="step-num">8</span><h3>Upload and go live</h3></div>
+        <ol>
+          <li><strong>Upload</strong> your videos, or drag them onto the page. Each is converted once in the background to the stream bitrate with a 2-second keyframe, and shows <em>Stream-ready</em> when done.</li>
+          <li><strong>New Stream</strong> → name it → pick the platform → paste the key → <strong>Add Videos</strong> in the order they should loop → <strong>Create</strong>.</li>
+          <li>Click <strong>Go Live</strong>. With <em>Start on standby</em> on (the default), the platform first receives a still picture.</li>
+          <li>Start the broadcast on the platform (for example <strong>Go Live</strong> in YouTube Studio), then click <strong>Start Video</strong> in Signal Room. Your video plays from the start.</li>
+        </ol>
+        <p>Keep <strong>Quality: Original</strong> for prepared videos. It uses almost no processor, so several streams can run together. <em>1080p</em> and <em>720p</em> re-encode live and need a stronger server.</p>
+      </article>
+
+      <article class="step" id="s9">
+        <div class="step-head"><span class="step-num">9</span><h3>Keep it running 24/7</h3></div>
+        <p>Streams reconnect by themselves if a connection drops and resume after reboots. To update Signal Room later:</p>
+        <div class="code"><pre>bash ~/signal-room/scripts/update.sh</pre></div>
+        <p>Updates never touch your videos, settings or stream keys. Live streams pause for a few seconds and come back.</p>
+        <table class="spec">
+          <tr><th>Data use</th><td>About <strong>2.2 TB per month</strong> per stream at 6800 Kbps. Oracle Always Free includes <strong>10 TB</strong> of outbound data a month, which covers about four 24/7 streams. The dashboard estimates your month.</td></tr>
+          <tr><th>Bandwidth</th><td>The E2.1.Micro shape allows up to 50 Mbps out, enough for several streams.</td></tr>
+          <tr><th>Idle servers</th><td>Oracle may reclaim Always Free instances that sit idle (very low CPU and network) for 7 days. A server that is streaming isn't idle.</td></tr>
+          <tr><th>Backups</th><td>Copy <code>~/signal-room/data</code> (settings, keys) and <code>~/signal-room/uploads</code> (videos) somewhere private now and then.</td></tr>
+        </table>
+        <p class="fine">Figures from Oracle's <a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm">Always Free resources</a> page. Check it for current limits.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap" id="security">
+  <p class="eyebrow">Security</p>
+  <h2>Connecting Oracle <em>securely.</em></h2>
+  <p class="section-lede">Your server, your keys, your rules. Here's how the pieces stay locked down, and what to check once it's running.</p>
+  <div class="checks">
+    <div class="check"><h3>Server access</h3><ul>
+      <li>SSH with your key only. Oracle's Ubuntu images disable password login.</li>
+      <li>Private key stored with <code>chmod 600</code>, never shared or synced to a public folder.</li>
+      <li>SSH (port 22) limited to your IP with a <code>/32</code> rule where possible.</li>
+      <li>Security updates install automatically. Reboot when Ubuntu says a restart is required.</li>
+    </ul></div>
+    <div class="check"><h3>Network</h3><ul>
+      <li>Only 22, 80 and 443 open, in both Oracle's Security List and the server firewall.</li>
+      <li>The app listens on <code>127.0.0.1</code>. Caddy serves it over HTTPS with a free, auto-renewing certificate.</li>
+      <li>Port 1935 opened only while receiving an OBS feed, and closed after.</li>
+    </ul></div>
+    <div class="check"><h3>The app</h3><ul>
+      <li>Random session secret in <code>.env</code>, readable only by your user.</li>
+      <li>Generated admin password replaced with your own (10+ characters).</li>
+      <li>Sign-in attempts rate-limited, with secure, HTTP-only session cookies.</li>
+      <li>Stream keys and the API key never shown in full. Regenerate the API key if it leaks.</li>
+    </ul></div>
+    <div class="check"><h3>Your account</h3><ul>
+      <li>Multi-factor authentication on the Oracle Cloud console.</li>
+      <li>A budget alert set, and only Always Free-eligible resources created.</li>
+      <li>Never commit <code>.env</code>, <code>data/</code> or <code>uploads/</code> to Git. They're ignored by default.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="block wrap narrow" id="faq">
+  <p class="eyebrow">FAQ</p>
+  <h2>Questions, <em>answered.</em></h2>
+  <details><summary>Is it really free?</summary><p>Signal Room is free and open source (MIT). Oracle's Always Free tier covers the server and 10 TB of monthly outbound data, enough for about four 24/7 streams. Stay within Always Free shapes and don't upgrade your account, and there's nothing to pay.</p></details>
+  <details><summary>Does my computer need to stay on?</summary><p>No. Everything runs on the cloud server. You only need a browser to upload videos and manage streams, from a laptop or a phone.</p></details>
+  <details><summary>How many streams can I run?</summary><p>With prepared videos in Original quality, the free server can carry several at once. The practical limit is data: at 6800 Kbps each stream uses about 2.2 TB a month, so about four fit in 10 TB. Lower the stream bitrate in Settings to fit more.</p></details>
+  <details><summary>Can I stream the same videos to several platforms?</summary><p>Yes. Create one stream per platform (for example YouTube and Twitch) and add the same videos to both. Each stream needs that platform's own key.</p></details>
+  <details><summary>Can I use another cloud provider?</summary><p>Yes. Any Ubuntu 22.04 or 24.04 server with ports 80 and 443 open works: start from step 4 of the guide. You'll need about 1 GB of RAM and enough outbound data for your streams.</p></details>
+  <details><summary>Why do videos need converting?</summary><p>Platforms expect a keyframe at least every few seconds and a steady bitrate. Many exported files don't have that, which shows up as "poor" stream health. Signal Room fixes each file once, in the background, at low priority, so live streams are never slowed down. To skip the wait, export at your stream bitrate (CBR) with a 2-second keyframe interval.</p></details>
+  <details><summary>Is it allowed to stream pre-recorded videos as live?</summary><p>Most platforms allow it, but rules differ and change. Check each platform's policies, only stream content you own or are licensed to broadcast, and credit others where their licence requires it.</p></details>
+  <details><summary>Where is my data stored?</summary><p>Only on your server: videos in <code>uploads/</code>, settings and stream keys in <code>data/</code>, secrets in <code>.env</code>. Signal Room has no tracking and no external service, and sends nothing anywhere except the streams you start.</p></details>
+</section>
+
+<section class="closing wrap">
+  <h2>Go live, <em>and stay live.</em></h2>
+  <p class="lede">Set up your own Signal Room in about half an hour, for free.</p>
+  <div class="cta"><div class="btn-row"><a class="btn" href="#guide">Start the setup guide</a><a class="btn ghost" href="https://github.com/Bharathshiva24/Signal-Room">Star on GitHub</a></div></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Signal Room · MIT License · Open source</span>
+    <span>Not affiliated with YouTube, Meta, Twitch, Kick, X, LinkedIn or Oracle. All names belong to their owners.</span>
+    <span><a href="https://github.com/Bharathshiva24/Signal-Room">Source</a> · <a href="https://github.com/Bharathshiva24/Signal-Room/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/Bharathshiva24/Signal-Room/issues">Issues</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // Sticky nav border
+  const nav = document.getElementById("top");
+  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // Mobile menu
+  const btn = document.getElementById("menuBtn"), links = document.getElementById("links");
+  btn.addEventListener("click", () => { const open = links.classList.toggle("open"); btn.setAttribute("aria-expanded", String(open)); });
+  links.addEventListener("click", (e) => { if (e.target.closest("a")) { links.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
+
+  // Copy buttons on code blocks
+  document.querySelectorAll(".code").forEach((block) => {
+    const b = document.createElement("button");
+    b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+    b.addEventListener("click", async () => {
+      const text = block.querySelector("pre").innerText.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n").trim();
+      try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(block.querySelector("pre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; }
+      setTimeout(() => (b.textContent = "Copy"), 1600);
+    });
+    block.appendChild(b);
+  });
+
+  // Tabs
+  document.querySelectorAll("[data-tabs]").forEach((list) => {
+    const tabs = [...list.querySelectorAll("[role=tab]")];
+    const select = (t) => tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute("aria-controls")).hidden = !on; });
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); } });
+    });
+  });
+
+  // Highlight the current guide step in the sidebar
+  const tocLinks = [...document.querySelectorAll(".toc a")];
+  if ("IntersectionObserver" in window && tocLinks.length) {
+    const map = new Map(tocLinks.map((a) => [a.getAttribute("href").slice(1), a]));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { tocLinks.forEach((a) => a.classList.remove("on")); const a = map.get(en.target.id); if (a) a.classList.add("on"); } });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
