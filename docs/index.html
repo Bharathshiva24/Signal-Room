@@ -77,7 +77,9 @@ nav.top .wrap { display: flex; align-items: center; justify-content: space-betwe
 .menu-btn { display: none; background: none; border: 0; color: var(--ink); padding: 8px; margin-right: -8px; cursor: pointer; }
 
 /* Hero */
-.hero { text-align: center; padding-top: 84px; padding-bottom: 56px; }
+.stage { position: relative; }
+/* The hero text stays pinned while the devices scroll up over it */
+.hero { text-align: center; padding-top: 84px; padding-bottom: 56px; position: sticky; top: 61px; z-index: 1; will-change: opacity, transform; transform-origin: 50% 0; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; text-decoration: none; background: var(--bg); }
 .pill:hover { border-color: var(--ink-3); }
 h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(46px, 8.4vw, 96px); line-height: 0.98; letter-spacing: -0.02em; margin: 26px auto 22px; max-width: 900px; }
@@ -91,7 +93,7 @@ h1 em { font-style: italic; }
 .fine { font-size: 13px; color: var(--ink-3); }
 
 /* Hero visual: deep-blue abstract band with the devices standing in front */
-.visual { position: relative; margin: 0 auto; max-width: 1280px; padding: 0 24px; }
+.visual { position: relative; z-index: 2; margin: 0 auto; max-width: 1280px; padding: 0 24px; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
 .band { position: absolute; left: 24px; right: 24px; top: 0; height: 74%; overflow: hidden; border-radius: 4px;
   background:
     radial-gradient(120% 80% at 20% 110%, rgba(140, 220, 255, .55), transparent 55%),
@@ -111,7 +113,9 @@ h1 em { font-style: italic; }
 /* Platforms strip */
 .platforms { padding-top: 44px; padding-bottom: 10px; text-align: center; }
 .platforms p { margin: 0 0 14px; font-size: 13px; color: var(--ink-3); letter-spacing: .02em; }
-.plist { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; font-family: var(--serif); font-size: 26px; color: var(--ink-2); }
+.plist { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 36px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.pl { display: inline-flex; align-items: center; gap: 10px; }
+.pl img { height: 30px; width: auto; }
 .plist span.more { font-family: var(--sans); font-size: 14px; color: var(--ink-3); align-self: center; }
 
 /* Sections */
@@ -222,7 +226,9 @@ footer a { color: var(--ink-2); }
   .grid { grid-template-columns: 1fr; }
   .step h3 { font-size: 27px; }
   .step-num { font-size: 36px; min-width: 30px; }
-  .plist { font-size: 22px; gap: 6px 22px; }
+  .plist { font-size: 14px; gap: 14px 22px; }
+  .pl img { height: 24px; }
+  .hero { top: 57px; }
   .code pre { padding: 48px 18px 16px; }
 }
 </style>
@@ -249,7 +255,8 @@ footer a { color: var(--ink-2); }
   </div>
 </nav>
 
-<header class="hero wrap">
+<div class="stage">
+<header class="hero wrap" id="hero">
   <a class="pill" href="#how">Self-hosted 24/7 live streaming <span aria-hidden="true">→</span></a>
   <h1>Your channel, live <em>around the clock.</em></h1>
   <p class="lede">Signal Room loops your videos live to YouTube, Facebook, Twitch and any RTMP platform, from a free cloud server you own. No streaming app on your computer, and no monthly fee.</p>
@@ -269,10 +276,11 @@ footer a { color: var(--ink-2); }
     <img src="assets/devices-light.webp" srcset="assets/devices-light-1200.webp 1200w, assets/devices-light.webp 2400w" sizes="(max-width: 1240px) 96vw, 1200px" width="2400" height="1086" alt="Signal Room on a laptop, tablet and phone: three streams with one live to YouTube, the New Stream sheet with Twitch selected, and the phone dashboard">
   </picture>
 </div>
+</div>
 
 <div class="platforms wrap">
   <p>Streams to any platform that accepts RTMP or RTMPS</p>
-  <div class="plist"><span>YouTube</span><span>Facebook</span><span>Twitch</span><span>Kick</span><span>X</span><span>LinkedIn</span><span class="more">and more</span></div>
+  <div class="plist"><span class="pl"><img src="assets/logos/youtube.png" alt="" width="45" height="32" loading="lazy">YouTube</span><span class="pl"><img src="assets/logos/facebook.png" alt="" width="32" height="32" loading="lazy">Facebook</span><span class="pl"><img src="assets/logos/twitch.png" alt="" width="32" height="32" loading="lazy">Twitch</span><span class="pl"><img src="assets/logos/kick.png" alt="" width="29" height="32" loading="lazy">Kick</span><span class="pl"><img src="assets/logos/x.png" alt="" width="32" height="32" loading="lazy">X</span><span class="pl"><img src="assets/logos/linkedin.png" alt="" width="32" height="32" loading="lazy">LinkedIn</span><span class="more">and more</span></div>
 </div>
 
 <section class="block wrap" id="features">
@@ -561,6 +569,21 @@ icacls $HOME\.ssh\signal-room.key /inheritance:r /grant:r "$($env:USERNAME):(R)"
   const nav = document.getElementById("top");
   const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // Pinned hero fades and settles back as the devices slide over it
+  const hero = document.getElementById("hero"), visual = document.querySelector(".visual");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let ticking = false;
+  const cover = () => {
+    ticking = false;
+    const h = hero.getBoundingClientRect(), v = visual.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (h.bottom - v.top) / Math.max(1, h.height)));
+    hero.style.opacity = String(1 - p * 0.9);
+    hero.style.transform = still.matches ? "" : `scale(${1 - p * 0.05}) translateY(${-p * 24}px)`;
+    hero.style.visibility = p >= 1 ? "hidden" : "";
+  };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(cover); } }, { passive: true });
+  window.addEventListener("resize", cover); cover();
 
   // Mobile menu
   const btn = document.getElementById("menuBtn"), links = document.getElementById("links");
